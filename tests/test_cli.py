@@ -21,6 +21,17 @@ VIDEO = {
 
 
 class CliTests(unittest.TestCase):
+    def test_doctor_rejects_unsupported_python(self):
+        stream = io.StringIO()
+        with (
+            patch.object(cli.sys, "version_info", (3, 10, 14)),
+            patch.object(cli.sys, "version", "3.10.14"),
+            patch.object(cli.shutil, "which", return_value="/usr/bin/tool"),
+            contextlib.redirect_stderr(stream),
+        ):
+            self.assertEqual(cli.main(["--doctor"]), 1)
+        self.assertIn("Python 3.11 or newer is required.", stream.getvalue())
+
     def test_json_output_is_parseable(self):
         stream = io.StringIO()
         with (

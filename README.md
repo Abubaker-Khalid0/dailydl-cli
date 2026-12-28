@@ -16,8 +16,9 @@ Built with Python, [yt-dlp](https://github.com/yt-dlp/yt-dlp), [Rich](https://gi
 
 ## Requirements
 
-- CPython 3.10 or newer. Verified locally on Windows with Python 3.13.
+- CPython 3.11 or newer. Verified locally on Windows with Python 3.13.
 - FFmpeg **and ffprobe** available on `PATH` for downloading. Extraction works without them.
+- `curl-cffi`, installed automatically with the package, so yt-dlp can impersonate a browser when Dailymotion requires it.
 - Internet access to Dailymotion and its media CDN.
 
 Install FFmpeg using your platform's package manager or the [official download page](https://ffmpeg.org/download.html). Check `ffmpeg -version` and `ffprobe -version` before downloading.
@@ -51,7 +52,7 @@ dailydl --doctor
 
 You can also run `python -m dailydl_cli` instead of `dailydl`. This repository is completely standalone; DailyDL Web is not required.
 
-For the dependency versions used during release verification:
+For the dependency versions used during verification:
 
 ```sh
 python -m pip install -r requirements.lock
@@ -111,7 +112,7 @@ python -m ruff check src tests
 python -m build
 ```
 
-The deterministic tests use fixtures and controlled subprocesses; they do not require live Dailymotion access. GitHub Actions runs these checks on Windows and Ubuntu with Python 3.10 and 3.13. A CI workflow is included; a successful local test run is not a claim that remote CI has already run.
+The deterministic tests use fixtures and controlled subprocesses; they do not require live Dailymotion access. GitHub Actions runs these checks on Windows and Ubuntu with Python 3.11 and 3.13. A CI workflow is included; a successful local test run is not a claim that remote CI has already run.
 
 ```text
 src/dailydl_cli/

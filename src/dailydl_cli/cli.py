@@ -77,7 +77,9 @@ def parser():
     )
     result.add_argument("--retries", type=retries_value, default=2)
     result.add_argument(
-        "--doctor", action="store_true", help="check Python, yt-dlp, FFmpeg and ffprobe"
+        "--doctor",
+        action="store_true",
+        help="check Python, yt-dlp, curl-cffi, FFmpeg and ffprobe",
     )
     result.add_argument("--version", action="version", version=f"DailyDL {__version__}")
     return result
@@ -178,11 +180,21 @@ def main(argv=None):
         console.print(
             f"DailyDL {__version__} · Python {sys.version.split()[0]} · yt-dlp {engine_version}"
         )
+        try:
+            from yt_dlp.dependencies import curl_cffi
+
+            curl_version = getattr(curl_cffi, "__version__", None) if curl_cffi else None
+        except Exception:
+            curl_version = None
+        console.print(f"curl-cffi: {curl_version or 'MISSING'}", markup=False)
         for binary in ("ffmpeg", "ffprobe"):
             console.print(
                 f"{binary}: {shutil.which(binary) or 'MISSING'}", markup=False
             )
-        return 0 if all(shutil.which(binary) for binary in ("ffmpeg", "ffprobe")) else 1
+        ready = bool(curl_version) and all(
+            shutil.which(binary) for binary in ("ffmpeg", "ffprobe")
+        )
+        return 0 if ready else 1
     try:
         if args.quality != "interactive":
             quality_value(args.quality)

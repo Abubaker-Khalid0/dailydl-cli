@@ -129,6 +129,33 @@ class EngineTests(unittest.TestCase):
             engine.public_error(Exception("Failed https://cdn.example/x?token=secret")),
         )
 
+    def test_extract_enables_browser_impersonation(self):
+        captured = {}
+        info = dict(self.info)
+
+        class FakeDL:
+            def __init__(self, options, auto_init=False):
+                captured.update(options)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def add_info_extractor(self, extractor):
+                pass
+
+            def extract_info(self, url, download=False):
+                return info
+
+        with patch.object(engine, "DailymotionDL", FakeDL):
+            result = engine.execute(
+                {"url": "xalfjry", "action": "extract"}, lambda event: None
+            )
+        self.assertEqual(str(captured["impersonate"]), "chrome")
+        self.assertEqual(result["video"]["id"], "xalfjry")
+
 
 class RunnerTests(unittest.TestCase):
     def run_child(self, code, **kwargs):

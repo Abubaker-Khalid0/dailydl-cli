@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from yt_dlp import YoutubeDL
 from yt_dlp.extractor.dailymotion import DailymotionIE
+from yt_dlp.networking.impersonate import ImpersonateTarget
 
 from .model import canonical_url, display_quality, quality_value, subtitle_languages
 
@@ -151,6 +152,9 @@ def execute(request: dict, emit) -> dict:
         "overwrites": False,
         "merge_output_format": "mp4",
         "fixup": "detect_or_warn",
+        # Dailymotion CDN rejects non-browser TLS fingerprints with HTTP 403.
+        # curl-cffi impersonation must be enabled before the first m3u8 request.
+        "impersonate": ImpersonateTarget.from_str("chrome"),
     }
     with DailymotionDL(options, auto_init=False) as ydl:
         ydl.add_info_extractor(DailymotionIE())

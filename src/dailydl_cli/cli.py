@@ -177,9 +177,12 @@ def main(argv=None):
     if args.doctor:
         from yt_dlp.version import __version__ as engine_version
 
+        python_ok = sys.version_info >= (3, 11)
         console.print(
             f"DailyDL {__version__} · Python {sys.version.split()[0]} · yt-dlp {engine_version}"
         )
+        if not python_ok:
+            console.print("Python 3.11 or newer is required.", markup=False)
         try:
             from yt_dlp.dependencies import curl_cffi
 
@@ -191,7 +194,7 @@ def main(argv=None):
             console.print(
                 f"{binary}: {shutil.which(binary) or 'MISSING'}", markup=False
             )
-        ready = bool(curl_version) and all(
+        ready = python_ok and bool(curl_version) and all(
             shutil.which(binary) for binary in ("ffmpeg", "ffprobe")
         )
         return 0 if ready else 1
